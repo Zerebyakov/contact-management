@@ -1,7 +1,5 @@
 <template>
-    <div>
-
-        <body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen flex flex-col">
+    <div class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen flex flex-col">
             <!-- Header with right-aligned menu -->
             <header class="bg-gradient shadow-lg">
                 <div class="container mx-auto px-4 py-4 flex justify-between items-center">
@@ -40,9 +38,6 @@
                     <p>© 2025 Contact Management. All rights reserved.</p>
                 </div>
             </main>
-
-        </body>
-
     </div>
 </template>
 
