@@ -124,7 +124,7 @@
                             class="px-4 py-2 bg-gradient text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md flex items-center">
                             <i class="fas fa-edit mr-2"></i> Edit
                         </RouterLink>
-                        <button
+                        <button v-on:click="() => handleDelete(contact.id)"
                             class="px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md flex items-center">
                             <i class="fas fa-trash-alt mr-2"></i> Delete
                         </button>
@@ -160,8 +160,8 @@
 <script setup>
 import { useLocalStorage } from '@vueuse/core';
 import { onBeforeMount, onMounted, reactive, ref, watch } from 'vue';
-import { contactList } from '../../lib/api/ContactApi';
-import { alertError } from '../../lib/alert';
+import { contactDelete, contactList } from '../../lib/api/ContactApi';
+import { alertConfirm, alertError, alertSucces } from '../../lib/alert';
 
 
 
@@ -175,8 +175,28 @@ const search = reactive({
 const page = ref(1);
 const totalPage = ref(1);
 const contacts = ref([])
-
 const pages  = ref([]);
+
+
+async function handleDelete(id) {
+    if (! await alertConfirm("Are you sure want to delete this content")) {
+        return;
+    }
+
+    const response = await contactDelete(token.value, id)
+    const responseBody = await response.json();
+    console.log(responseBody)
+
+    if (response.status === 200) {
+        await alertSucces("Contact deleted succesfully")
+        await fetchContact();
+    } else {
+        await alertError(responseBody.errors)
+        
+    }
+    
+}
+
 
 watch(totalPage, (value)=>{
     const data = []
