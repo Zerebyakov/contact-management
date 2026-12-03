@@ -18,7 +18,7 @@
                 </button>
             </div>
             <div id="searchFormContent" class="mt-4">
-                <form v-on:submit.prevent="fetchContact">
+                <form v-on:submit.prevent="handleSearch">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label for="search_name" class="block text-gray-300 text-sm font-medium mb-2">Name</label>
@@ -137,23 +137,17 @@
         <div class="mt-10 flex justify-center">
             <nav
                 class="flex items-center space-x-3 bg-gray-800 bg-opacity-80 rounded-xl shadow-custom border border-gray-700 p-3 animate-fade-in">
-                <a href="#"
+                <a href="#" v-if="page > 1" v-on:click="handleChangePage(page - 1)"
                     class="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 flex items-center">
                     <i class="fas fa-chevron-left mr-2"></i> Previous
                 </a>
-                <a href="#"
-                    class="px-4 py-2 bg-gradient text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md">
-                    1
+                <a href="#" v-for="value in pages" :key="value" v-on:click="() => handleChangePage(value)"
+                    :class="[
+                        page === value ? `px-4 py-2 bg-gradient text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md` : `px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200`
+                    ]">
+                    {{ value }}
                 </a>
-                <a href="#"
-                    class="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200">
-                    2
-                </a>
-                <a href="#"
-                    class="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200">
-                    3
-                </a>
-                <a href="#"
+                <a href="#" v-if="page < totalPage" v-on:click="()=> handleChangePage(page + 1)"
                     class="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 flex items-center">
                     Next <i class="fas fa-chevron-right ml-2"></i>
                 </a>
@@ -165,7 +159,7 @@
 
 <script setup>
 import { useLocalStorage } from '@vueuse/core';
-import { onBeforeMount, onMounted, reactive, ref } from 'vue';
+import { onBeforeMount, onMounted, reactive, ref, watch } from 'vue';
 import { contactList } from '../../lib/api/ContactApi';
 import { alertError } from '../../lib/alert';
 
@@ -178,21 +172,46 @@ const search = reactive({
     phone:""
 })
 
-const page = 1;
+const page = ref(1);
+const totalPage = ref(1);
 const contacts = ref([])
+
+const pages  = ref([]);
+
+watch(totalPage, (value)=>{
+    const data = []
+    for(let i = 1; i <= value; i++){
+        data.push(i); 
+    }
+    pages.value = data
+})
+
+
+async function handleChangePage(value) {
+    page.value = value;
+    await fetchContact();
+}
+
+
+async function handleSearch() {
+    page.value = 1
+    await fetchContact();
+}
+
 async function fetchContact() {
     const response = await contactList(token.value, {
         name: search.name,
         email: search.email,
         phone: search.phone,
-        page: page
+        page: page.value
     })
 
     const responseBody = await response.json();
     console.log(responseBody)
 
     if (response.status === 200) {
-        contacts.value = responseBody.data;        
+        contacts.value = responseBody.data; 
+        totalPage.value = responseBody.paging.total_page;       
     } else {
         await alertError(responseBody.errors)
     }
