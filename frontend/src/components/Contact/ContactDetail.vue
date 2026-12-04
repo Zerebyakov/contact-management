@@ -73,7 +73,7 @@
                         <!-- Add Address Card -->
                         <div
                             class="bg-gray-700 bg-opacity-50 p-5 rounded-lg border-2 border-dashed border-gray-600 shadow-md card-hover">
-                            <a href="add_address.html" class="block h-full">
+                            <RouterLink :to="`/dashboard/contacts/${id}/addresses/create`" class="block h-full">
                                 <div class="flex flex-col items-center justify-center h-full text-center py-4">
                                     <div
                                         class="w-16 h-16 bg-gradient rounded-full flex items-center justify-center mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
@@ -81,7 +81,7 @@
                                     </div>
                                     <h4 class="text-lg font-semibold text-white">Add Address</h4>
                                 </div>
-                            </a>
+                            </RouterLink>
                         </div>
 
                         <!-- Address Card 1 -->
