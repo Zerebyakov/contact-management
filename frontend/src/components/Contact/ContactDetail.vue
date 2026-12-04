@@ -126,7 +126,7 @@
                                     class="px-4 py-2 bg-gradient text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md flex items-center">
                                     <i class="fas fa-edit mr-2"></i> Edit
                                 </RouterLink>
-                                <button
+                                <button v-on:click="() => handelDeleteAddress(address.id)"
                                     class="px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 font-medium shadow-md flex items-center">
                                     <i class="fas fa-trash-alt mr-2"></i> Delete
                                 </button>
@@ -156,8 +156,8 @@ import { useLocalStorage } from '@vueuse/core';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { contactDetail } from '../../lib/api/ContactApi';
-import { alertError } from '../../lib/alert';
-import { addressList } from '../../lib/api/AddressApi';
+import { alertConfirm, alertError, alertSucces } from '../../lib/alert';
+import { addressDelete, addressList } from '../../lib/api/AddressApi';
 
 
 const route = useRoute();
@@ -171,6 +171,23 @@ const contact = reactive({
 })
 
 const addresses = ref([])
+
+async function handelDeleteAddress(addressId) {
+    if (! await alertConfirm("Are you sure you want to delete this address?")) {
+        return;
+    }
+
+    const response = await addressDelete(token.value, id, addressId);
+    const responseBody = await response.json();
+    console.log(responseBody)
+
+    if (response.status === 200) {
+        await alertSucces("Address deleted successfully")
+        await fetchAddress();
+    } else {
+        await alertError(responseBody.errors)
+    }
+}
 
 
 async function fetchAddress() {
