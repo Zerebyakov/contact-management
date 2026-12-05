@@ -18,21 +18,41 @@ const router = createRouter({
     history:createWebHistory(),
     routes:[
         {
+            path:"/",
+            redirect:()=>{
+                const token = localStorage.getItem('token')
+                if (token) {
+                    return "/dashboard/contacts"
+                }
+                return "/login"
+            }
+        },
+        {
+            path: '/',
             component: Layout,
             children:[
                 {
-                    path: "/register",
-                    component: UserRegister
+                    path: "register",
+                    component: UserRegister,
+                    meta:{
+                        guestOnly: true
+                    }
                 },
                 {
-                    path: "/login",
-                    component: UserLogin
+                    path: "login",
+                    component: UserLogin,
+                    meta:{
+                        guestOnly: true
+                    }
                 },
             ]
         },
         {
             path:"/dashboard",
             component: DashboardLayout,
+            meta:{
+                requiresAuth: true
+            },
             children:[
                 {
                     path:"contacts",
@@ -64,11 +84,27 @@ const router = createRouter({
                 },
                 {
                     path:"users/logout",
-                    component: UserLogout
+                    component: UserLogout 
                 }
             ]
         }
     ]
+})
+
+
+router.beforeEach((to, from, next)=>{
+    const token = localStorage.getItem('token')
+
+    if (to.meta.requiresAuth && !token ) {
+        return next('/login')
+    } 
+    if (to.meta.guestOnly && token) {
+        return next('/dashboard/contacts ')
+    }
+
+    next()
+
+
 })
 
 createApp(App).use(router).mount('#app')
